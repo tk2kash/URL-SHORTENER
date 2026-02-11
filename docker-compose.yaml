@@ -1,0 +1,27 @@
+services:
+  # Your Node.js Application
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - REDIS_URL=redis://cache:6379
+      - NODE_ENV=development
+    # Mount your src folder so code changes refresh instantly (Hot Reload)
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    depends_on:
+      cache:
+        condition: service_healthy
+
+  # Redis Database
+  cache:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
